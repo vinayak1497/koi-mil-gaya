@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: #fffaf5;
+  color: #1c1917;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* High contrast / large tap targets for outdoor, one-handed use. */
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px; /* prevents iOS zoom-on-focus */
+  }
+}

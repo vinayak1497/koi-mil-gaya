@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(echo \"=== TSC EXIT: $? ===\")",
+      "Bash(npm run *)",
+      "Bash(npm view *)",
+      "Bash(npm audit *)",
+      "Bash(curl -s -X POST http://localhost:3000/api/incidents -H 'Content-Type: application/json' -d '{\"local_id\":\"appearance-test-1\",\"reporter_name\":\"Ramesh\",\"reporter_phone\":\"+919800000000\",\"missing_person_age_band\":\"ADULT_18_59\",\"missing_person_gender\":\"MALE\",\"primary_language\":\"Hindi\",\"latitude\":null,\"longitude\":null,\"landmark_description\":\"Near Sector 4 gate\",\"clothing_description\":\"Orange kurta, white dhoti\",\"distinguishing_features\":\"Spectacles, walking stick, grey hair\",\"photo_base64\":null}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/sync)"
+    ]
+  }
+}
