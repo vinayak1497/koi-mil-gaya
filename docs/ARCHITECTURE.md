@@ -55,7 +55,38 @@ and the dashboard from one machine — fewer moving parts to run on a field lapt
 The sync logic is plain Node (`lib/sync.ts`) and could be lifted into FastAPI or a
 separate service unchanged if a Python hub is preferred later.
 
-## Phase 2 hooks (AI matching) — already accommodated
+## Find a Person — offline-compatible AI matching (Phase 2, implemented)
+
+`/find` lets a volunteer or family member search the local incident registry by
+**photo and/or description**. It runs entirely through the local hub, so it works
+on the LAN with no internet — `lib/search.ts` picks the strategy:
+
+```
+ query (text + optional photo)
+        │
+        ▼
+ POST /api/search ──► lib/search.runSearch()
+        │
+        ├─ ANTHROPIC_API_KEY set AND isOnline()  ─► Claude (claude-opus-4-8)
+        │     vision + structured tool output, scores every candidate 0–100
+        │     │  (any AI error) ─────────────────┐
+        │                                         ▼
+        └─ otherwise / on failure ─► offlineScore(): local keyword scorer over
+              name · clothing · features · landmark · language · age · gender
+```
+
+Both strategies return the **same shape** (`{ mode, online, note?, results }`),
+so the UI is identical; a banner tells the user whether it was AI or offline.
+The candidate registry is read straight from SQLite (`getCandidates`) — photos
+never leave the hub, and the search degrades gracefully with no key and no net.
+Verified: online run scored an exact match 96 vs 2; offline keyword run scored
+the same match 100 with the probe unreachable.
+
+Key files: `lib/search.ts` (engine), `app/api/search/route.ts` (route),
+`app/find/page.tsx` (UI), `components/MatchCard.tsx` (scored result card).
+`ANTHROPIC_API_KEY` is server-only — never imported into a client component.
+
+## Remaining Phase 2 hooks — still accommodated
 
 - **Stable identity**: `local_id` + structured `age_band`/`gender`/`language`
   give the matcher clean keys to join "lost" reports against "found" sightings.
@@ -82,5 +113,6 @@ separate service unchanged if a Python hub is preferred later.
 | Pilgrim form | `components/IncidentForm.tsx`, `app/page.tsx` |
 | Hub API | `app/api/incidents/*`, `app/api/sync/route.ts` |
 | Dashboard | `app/dashboard/page.tsx` |
+| Find / AI matching | `lib/search.ts`, `app/api/search/route.ts`, `app/find/page.tsx`, `components/MatchCard.tsx` |
 | Cloud schema | `supabase/schema.sql` |
 | Ops scripts | `scripts/init-db.mjs`, `scripts/sync-worker.mjs` |

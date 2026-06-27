@@ -6,7 +6,8 @@ stored on a local booth server and synced to Supabase when the internet returns.
 
 - **Pilgrim portal** — `/` (mobile-first, GPS + camera + offline save)
 - **Volunteer dashboard** — `/dashboard` (real-time, reads the local hub)
-- **Stack** — Next.js 14 (App Router) · Tailwind · Dexie.js · better-sqlite3 · Supabase
+- **Find a Person** — `/find` (offline-compatible AI photo/description matching)
+- **Stack** — Next.js 14 (App Router) · Tailwind · Dexie.js · better-sqlite3 · Supabase · Anthropic SDK
 
 ## Setup
 
@@ -42,6 +43,21 @@ The form writes to **Dexie first**, then POSTs to the hub; the hub stores in
 a device-generated `local_id`, so retries at any hop are safe. See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full data path and the
 Phase 2 (AI matching) integration seams.
+
+## Find a Person (AI matching, works offline)
+
+Open `/find` (linked from the dashboard). Describe the person and/or upload a
+photo, then Search:
+
+- **Online + `ANTHROPIC_API_KEY` set** → Claude (`claude-opus-4-8`) compares the
+  query against every registered person's photo + description and returns
+  calibrated 0–100 match scores with reasons.
+- **Offline, or no key** → falls back automatically to a **local keyword scorer**
+  over each person's name, clothing, distinguishing features and last-seen text.
+  No internet required — it runs on the hub.
+
+A banner shows which mode was used. Add the key to `.env` to enable AI matching;
+leave it blank and the feature still works via local search.
 
 ## GPS on a real phone (important)
 

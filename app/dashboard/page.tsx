@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MapPin, Phone, Languages, RefreshCw, CloudUpload, Users, Shirt } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Phone, Languages, RefreshCw, CloudUpload, Users, Shirt, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { timeAgo } from "@/lib/utils";
@@ -86,6 +87,12 @@ export default function Dashboard() {
               <CloudUpload className="mr-1 inline h-4 w-4" />
               {queued} awaiting cloud sync
             </span>
+            <Link
+              href="/find"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-saffron-600 px-5 text-base font-semibold text-white transition-colors hover:bg-saffron-700"
+            >
+              <Search className="h-4 w-4" /> Find a Person
+            </Link>
             <Button variant="secondary" onClick={syncNow} disabled={syncing}>
               <CloudUpload className={syncing ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
               {syncing ? "Syncing…" : "Sync now"}

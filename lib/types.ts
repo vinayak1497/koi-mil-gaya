@@ -55,6 +55,36 @@ export type IncidentSubmission = Omit<Incident, "id" | "synced_at" | "status"> &
   status?: IncidentStatus;
 };
 
+// ── Find / AI matching (Phase 2) ─────────────────────────────────────────
+// Searching the local incident registry for a missing person, by description
+// and/or photo. Runs AI (Claude vision) when online, local keyword scoring when
+// offline. These response types are shared by the client and the search route,
+// so they live here (no server-only imports).
+
+export interface SearchFilters {
+  status?: IncidentStatus;
+  gender?: Gender;
+  age_band?: AgeBand;
+  language?: string;
+}
+
+export interface SearchMatch {
+  incident: Incident;
+  /** 0–100 relevance, or null in plain browse mode (no query). */
+  score: number | null;
+  reason: string;
+}
+
+export type SearchMode = "ai" | "offline" | "browse";
+
+export interface SearchResponse {
+  mode: SearchMode;
+  /** Was the wider internet reachable for AI matching? */
+  online: boolean;
+  note?: string;
+  results: SearchMatch[];
+}
+
 export const AGE_BANDS: { value: AgeBand; label: string }[] = [
   { value: "INFANT_0_2", label: "Infant (0–2)" },
   { value: "CHILD_3_12", label: "Child (3–12)" },
